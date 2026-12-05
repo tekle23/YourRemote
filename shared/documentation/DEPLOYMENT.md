@@ -40,7 +40,7 @@ DEBUG=false
 SECRET_KEY=<unique-random-secret-at-least-32-characters>
 PUBLIC_BASE_URL=https://remote.example.com
 FRONTEND_URL=https://remote.example.com
-CORS_ORIGINS=["tauri://localhost","https://tauri.localhost"]
+CORS_ORIGINS=["http://tauri.localhost","tauri://localhost","https://tauri.localhost"]
 
 POSTGRES_USER=yourremote
 POSTGRES_PASSWORD=<unique-url-safe-random-password>
@@ -58,6 +58,11 @@ TURN_PASSWORD=
 Generate secrets on the VPS (for example, `openssl rand -hex 32`). Keep `.env` out of Git and
 back it up securely. The Compose file supplies the container database and Redis URLs; use
 matching database settings in `.env`.
+
+Include the exact WebView origin for each client platform. Windows Tauri uses
+`http://tauri.localhost`; missing it causes the browser's CORS preflight to fail before login
+or registration reaches the API. Add `http://localhost:1420` only if you also use the Vite
+development client.
 
 ## 2. Harden Compose and enable HTTPS
 
@@ -168,14 +173,17 @@ file. Add and test those before expecting a push to `main` to deploy automatical
 
 ## 5. Desktop client
 
-The VPS hosts the API/admin services; it does not host the Windows desktop executable. On the
-Windows build machine, embed the public API origin before building:
+The VPS hosts the API/admin services; it does not host the Windows desktop executable. The
+desktop production build uses the public API origin configured in
+`apps/desktop/.env.production`. On the Windows build machine:
 
 ```powershell
-$env:VITE_API_URL = "https://remote.example.com"
 npm ci
 npm run tauri:build
 ```
+
+For a different server, override `VITE_API_URL` in the build environment before running the
+build.
 
 Distribute the generated NSIS installer through a trusted channel. Alternatively, users can
 set the same HTTPS origin in **Settings → Server URL**. Windows code signing and installer
