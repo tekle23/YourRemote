@@ -1,0 +1,26 @@
+{
+  "name": "yourremote",
+  "private": true,
+  "version": "0.1.0",
+  "description": "YourRemote - secure remote desktop platform",
+  "workspaces": [
+    "apps/desktop",
+    "apps/admin-web"
+  ],
+  "scripts": {
+    "dev:desktop": "npm run dev --workspace @yourremote/desktop",
+    "dev:admin": "npm run dev --workspace @yourremote/admin",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "tauri:dev": "npm run tauri:dev --workspace @yourremote/desktop",
+    "tauri:build": "npm run tauri:build --workspace @yourremote/desktop",
+    "format": "npx prettier --write \"apps/**/*.{ts,tsx,css,json}\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0"
+  }
+}

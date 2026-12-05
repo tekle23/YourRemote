@@ -1,0 +1,59 @@
+[package]
+name = "yourremote-desktop"
+version = "0.1.0"
+description = "YourRemote secure remote desktop client"
+authors = ["YourRemote"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "yourremote_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
+thiserror = "2"
+async-trait = "0.1"
+webrtc = "0.21.2"
+rtc = "0.21.2"
+
+[target.'cfg(windows)'.dependencies]
+openh264 = { version = "0.6.5", default-features = false, features = ["source"] }
+windows-sys = { version = "0.60", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
